@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stylish Todo App</title>
+  <style>
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #74ABE2, #5563DE);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 50px;
+      color: #333;
+    }
+
+    .container {
+      background: #fff;
+      width: 400px;
+      padding: 30px 25px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    #todo-input {
+      flex-grow: 1;
+      padding: 10px 15px;
+      font-size: 16px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      transition: 0.3s;
+    }
+    #todo-input:focus {
+      outline: none;
+      border-color: #5563DE;
+      box-shadow: 0 0 5px rgba(85, 99, 222, 0.5);
+    }
+
+    #add-btn {
+      padding: 10px 20px;
+      font-size: 16px;
+      background: linear-gradient(135deg, #5563DE, #74ABE2);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    #add-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+    }
+
+    #todo-list {
+      list-style: none;
+    }
+
+    #todo-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 15px;
+      margin-bottom: 10px;
+      background: #f7f7f7;
+      border-radius: 10px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      transition: 0.3s;
+    }
+    #todo-list li:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+    }
+
+    #todo-list span {
+      flex-grow: 1;
+      margin-left: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+
+    #todo-list button {
+      background: #ff4d4f;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    #todo-list button:hover {
+      background: #ff7875;
+    }
+
+    input[type="checkbox"] {
+      transform: scale(1.2);
+      cursor: pointer;
+    }
+
+    /* Clear Completed Button */
+    #clear-btn {
+      margin-top: 15px;
+      width: 100%;
+      padding: 10px 0;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #FFAA33;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    #clear-btn:hover {
+      background: #FFCC66;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>My Stylish Todo List</h2>
+    <div class="input-group">
+      <input type="text" id="todo-input" placeholder="Add a todo">
+      <button id="add-btn">Add</button>
+    </div>
+    <ul id="todo-list"></ul>
+    <button id="clear-btn">Clear Completed</button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const input = document.getElementById('todo-input');
+      const addBtn = document.getElementById('add-btn');
+      const list = document.getElementById('todo-list');
+      const clearBtn = document.getElementById('clear-btn');
+
+      const saved = localStorage.getItem('todos');
+      const todos = saved ? JSON.parse(saved) : [];
+
+      function saveTodos() {
+        localStorage.setItem('todos', JSON.stringify(todos));
+      }
+
+      function createTodoNode(todo, index) {
+        const li = document.createElement('li');
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = !!todo.completed;
+        checkbox.addEventListener('change', () => {
+          todo.completed = checkbox.checked;
+          textSpan.style.textDecoration = todo.completed ? 'line-through' : '';
+          textSpan.style.color = todo.completed ? '#999' : '#333';
+          saveTodos();
+        });
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = todo.text;
+        if (todo.completed) {
+          textSpan.style.textDecoration = 'line-through';
+          textSpan.style.color = '#999';
+        }
+
+        textSpan.addEventListener('dblclick', () => {
+          const newText = prompt("Edit todo", todo.text);
+          if (newText !== null && newText.trim() !== '') {
+            todo.text = newText.trim();
+            saveTodos();
+            render();
+          }
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => {
+          todos.splice(index, 1);
+          saveTodos();
+          render();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(textSpan);
+        li.appendChild(delBtn);
+        return li;
+      }
+
+      function render() {
+        list.innerHTML = '';
+        todos.forEach((todo, index) => {
+          const node = createTodoNode(todo, index);
+          list.appendChild(node);
+        });
+      }
+
+      function addTodo() {
+        const text = input.value.trim();
+        if (!text) return;
+        todos.push({ text, completed: false });
+        input.value = '';
+        saveTodos();
+        render();
+      }
+
+      addBtn.addEventListener('click', addTodo);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addTodo();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        for (let i = todos.length - 1; i >= 0; i--) {
+          if (todos[i].completed) todos.splice(i, 1);
+        }
+        saveTodos();
+        render();
+      });
+
+      render();
+    });
+  </script>
+
+</body>
+</html>
